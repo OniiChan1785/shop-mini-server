@@ -1,0 +1,81 @@
+@base = http://localhost:4000/api
+
+### Kiểm tra server
+GET {{base}}/health
+
+### Lấy tất cả sản phẩm
+GET {{base}}/products
+
+### Tìm kiếm theo tên và danh mục (mong đợi 1 cuốn: Nhà Giả Kim)
+GET {{base}}/products?keyword=kim&category=Văn học
+
+### Lấy 1 sản phẩm
+GET {{base}}/products/2
+
+### Thêm sản phẩm (mong đợi 201, id 7)
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "name": "Kính Vạn Hoa",
+  "author": "Nguyễn Nhật Ánh",
+  "price": 98000,
+  "category": "Thiếu nhi",
+  "stock": 30
+}
+
+### Thêm sản phẩm sai dữ liệu (mong đợi 400)
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": -5
+}
+
+### Sửa sản phẩm
+PUT {{base}}/products/1
+Content-Type: application/json
+
+{
+  "price": 79000,
+  "stock": 10
+}
+
+### Xóa sản phẩm (mong đợi 204)
+DELETE {{base}}/products/6
+
+### Lấy lại sản phẩm vừa xóa (mong đợi 404)
+GET {{base}}/products/6
+
+### Đường dẫn không tồn tại (mong đợi 404)
+GET {{base}}/xyz
+
+# ---------- Bài tập về nhà ----------
+
+### 1. Sửa tồn kho (mong đợi 200)
+PATCH {{base}}/products/2/stock
+Content-Type: application/json
+
+{
+  "stock": 50
+}
+
+### 1. Tồn kho âm (mong đợi 400)
+PATCH {{base}}/products/2/stock
+Content-Type: application/json
+
+{
+  "stock": -1
+}
+
+### 2. Danh sách danh mục không trùng
+GET {{base}}/categories
+
+### 3. PUT với giá âm (mong đợi 400)
+PUT {{base}}/products/1
+Content-Type: application/json
+
+{
+  "price": -1
+}
