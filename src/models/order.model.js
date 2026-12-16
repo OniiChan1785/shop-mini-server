@@ -68,13 +68,26 @@ export async function findById(id) {
   return { ...order, items };
 }
 
-// Bài tập về nhà 1: danh sách đơn, lọc theo trạng thái (nếu có)
-export async function findAll({ status }) {
-  const where = status ? "WHERE status = ?" : "";
+// Lab 8: đơn của một người dùng, mới nhất trước
+export async function findByUser(userId) {
   const [rows] = await pool.query(
-    `SELECT id, customer_name AS customerName, phone, total, status, created_at AS createdAt
-     FROM orders ${where}
-     ORDER BY id DESC`,
+    `SELECT id, total, status, created_at AS createdAt
+     FROM orders WHERE user_id = ? ORDER BY id DESC`,
+    [userId]
+  );
+  return rows;
+}
+
+// Quản trị: danh sách đơn, lọc theo trạng thái (nếu có), kèm email người đặt
+export async function findAll({ status }) {
+  const where = status ? "WHERE o.status = ?" : "";
+  const [rows] = await pool.query(
+    `SELECT o.id, o.user_id AS userId, u.email AS userEmail,
+            o.customer_name AS customerName, o.phone, o.address,
+            o.total, o.status, o.created_at AS createdAt
+     FROM orders o LEFT JOIN users u ON u.id = o.user_id
+     ${where}
+     ORDER BY o.id DESC`,
     status ? [status] : []
   );
   return rows;

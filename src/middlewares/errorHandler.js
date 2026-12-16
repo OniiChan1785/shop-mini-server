@@ -18,6 +18,10 @@ export function errorHandler(err, req, res, next) {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ message: "Body không phải JSON hợp lệ" });
   }
+  // Lab 8: body vượt giới hạn 100kb
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "Dữ liệu gửi lên quá lớn" });
+  }
   const status = err.status || 500;
   if (status === 500) console.error(err);
   res.status(status).json({ message: status === 500 ? "Lỗi máy chủ, vui lòng thử lại sau" : err.message });

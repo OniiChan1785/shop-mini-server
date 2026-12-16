@@ -30,8 +30,91 @@ GET {{api}}/products/abc
 ### Không có sách (mong đợi 404)
 GET {{api}}/products/999
 
-### Thêm sách sai dữ liệu (mong đợi 400, ba lỗi: tên, giá, danh mục)
+# =====================================================================
+# LAB 8 – TÀI KHOẢN VÀ PHÂN QUYỀN
+# Chuẩn bị (1 lần): chạy lại schema.sql + seed.sql, rồi tạo admin:
+#   npm run create-admin -- admin@bookmini.vn BookMini2026 "Quản trị BookMini"
+# Gửi lần lượt từ trên xuống. Token được lấy tự động từ request "Đăng nhập"
+# (không cần chép tay), nên phải gửi 2 request đăng nhập trước.
+# =====================================================================
+
+@tokenKhach = {{dangNhapAn.response.body.token}}
+@tokenAdmin = {{dangNhapAdmin.response.body.token}}
+@tokenBinh = {{dangNhapBinh.response.body.token}}
+
+### Đăng ký khách An (mong đợi 201, role "customer", có token)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Nguyễn Văn An", "email": "An@Example.com ", "password": "MatKhau123" }
+
+### Đăng ký lại cùng email (mong đợi 409 "Email đã được đăng ký"; email đã được đưa về chữ thường)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "An Giả", "email": "an@example.com", "password": "MatKhau123" }
+
+### Mật khẩu 12345678 không có chữ (mong đợi 400 "Mật khẩu phải có chữ")
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Trần Thị Yếu", "email": "yeu@example.com", "password": "12345678" }
+
+### Đăng nhập sai mật khẩu (mong đợi 401 "Email hoặc mật khẩu không đúng")
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "an@example.com", "password": "SaiMatKhau1" }
+
+### Đăng nhập email không tồn tại (mong đợi 401, CÙNG câu thông báo)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "khongco@example.com", "password": "MatKhau123" }
+
+### Đăng nhập khách An (mong đợi 200, có token)
+# @name dangNhapAn
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "an@example.com", "password": "MatKhau123" }
+
+### Đăng nhập admin (mong đợi 200, role "admin")
+# @name dangNhapAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@bookmini.vn", "password": "BookMini2026" }
+
+### Tôi là ai (mong đợi 200, KHÔNG có passwordHash)
+GET {{api}}/auth/me
+Authorization: Bearer {{tokenKhach}}
+
+### Tôi là ai khi không gửi token (mong đợi 401 "Bạn cần đăng nhập")
+GET {{api}}/auth/me
+
+### Token giả (mong đợi 401 "Phiên đăng nhập không hợp lệ hoặc đã hết hạn")
+GET {{api}}/auth/me
+Authorization: Bearer abc.def.ghi
+
+# ---------- Sản phẩm: xem ai cũng được, ghi chỉ admin ----------
+
+### Thêm sách KHÔNG có token (mong đợi 401)
 POST {{api}}/products
+Content-Type: application/json
+
+{ "name": "Kính Vạn Hoa", "price": 98000, "stock": 30, "categoryId": 4 }
+
+### Thêm sách với token KHÁCH (mong đợi 403)
+POST {{api}}/products
+Authorization: Bearer {{tokenKhach}}
+Content-Type: application/json
+
+{ "name": "Kính Vạn Hoa", "price": 98000, "stock": 30, "categoryId": 4 }
+
+### Thêm sách sai dữ liệu, token admin (mong đợi 400, ba lỗi: tên, giá, danh mục)
+POST {{api}}/products
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
@@ -39,8 +122,9 @@ Content-Type: application/json
   "price": -1
 }
 
-### Thêm sách (mong đợi 201, id 13)
+### Thêm sách với token ADMIN (mong đợi 201, id 13)
 POST {{api}}/products
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
@@ -56,6 +140,7 @@ Content-Type: application/json
 ### Thêm sách với danh mục không tồn tại (mong đợi 400 "Dữ liệu tham chiếu không tồn tại")
 # Lưu ý: lần thêm hỏng này vẫn làm MySQL nhảy AUTO_INCREMENT, nên sách thêm sau sẽ có id lớn hơn 1
 POST {{api}}/products
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
@@ -64,8 +149,9 @@ Content-Type: application/json
   "categoryId": 99
 }
 
-### Sửa sách 1: đổi giá (PUT phải gửi đủ trường)
+### Sửa sách 1: đổi giá, token admin (PUT phải gửi đủ trường)
 PUT {{api}}/products/1
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
@@ -79,12 +165,26 @@ Content-Type: application/json
   "description": "Cuốn sách kinh điển về nghệ thuật giao tiếp và thu phục lòng người."
 }
 
-### Đặt hàng: 2 cuốn Đắc Nhân Tâm + 1 Nhà Giả Kim (mong đợi 201, total 239.000 sau khi đã PUT giá 80.000)
+# ---------- Đơn hàng: phải đăng nhập ----------
+
+### Đặt hàng KHÔNG có token (mong đợi 401)
 POST {{api}}/orders
 Content-Type: application/json
 
 {
-  "customerName": "Nguyễn Văn A",
+  "customerName": "Nguyễn Văn An",
+  "phone": "0901234567",
+  "address": "1 Lê Lợi, Thủ Dầu Một, Bình Dương",
+  "items": [{ "productId": 1, "quantity": 2 }]
+}
+
+### Khách An đặt 2 Đắc Nhân Tâm + 1 Nhà Giả Kim (mong đợi 201, total 239.000, userId của An)
+POST {{api}}/orders
+Authorization: Bearer {{tokenKhach}}
+Content-Type: application/json
+
+{
+  "customerName": "Nguyễn Văn An",
   "phone": "0901234567",
   "address": "1 Lê Lợi, Thủ Dầu Một, Bình Dương",
   "items": [
@@ -95,17 +195,19 @@ Content-Type: application/json
 
 ### Đặt quá tồn kho: 50 cuốn The Pragmatic Programmer (mong đợi 409, chỉ còn 2)
 POST {{api}}/orders
+Authorization: Bearer {{tokenKhach}}
 Content-Type: application/json
 
 {
-  "customerName": "Nguyễn Văn B",
-  "phone": "0907654321",
-  "address": "2 Trần Phú, Thủ Dầu Một",
+  "customerName": "Nguyễn Văn An",
+  "phone": "0901234567",
+  "address": "1 Lê Lợi, Thủ Dầu Một, Bình Dương",
   "items": [{ "productId": 10, "quantity": 50 }]
 }
 
 ### Đặt hàng sai dữ liệu (mong đợi 400: tên, số điện thoại, địa chỉ, giỏ trống)
 POST {{api}}/orders
+Authorization: Bearer {{tokenKhach}}
 Content-Type: application/json
 
 {
@@ -115,57 +217,145 @@ Content-Type: application/json
   "items": []
 }
 
-### Xem đơn hàng 1
+### Đơn của tôi – khách An (mong đợi 1 đơn)
+GET {{api}}/orders/my
+Authorization: Bearer {{tokenKhach}}
+
+### Khách An xem đơn 1 của mình (mong đợi 200)
 GET {{api}}/orders/1
+Authorization: Bearer {{tokenKhach}}
 
-### Xóa sách đã có trong đơn (mong đợi 409)
+### Đăng ký khách Bình
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Lê Thị Bình", "email": "binh@example.com", "password": "MatKhau456" }
+
+### Đăng nhập khách Bình
+# @name dangNhapBinh
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "binh@example.com", "password": "MatKhau456" }
+
+### Khách Bình xem đơn 1 của An (mong đợi 404, không lộ đơn có tồn tại)
+GET {{api}}/orders/1
+Authorization: Bearer {{tokenBinh}}
+
+### Đơn của tôi – khách Bình (mong đợi danh sách rỗng [])
+GET {{api}}/orders/my
+Authorization: Bearer {{tokenBinh}}
+
+### Admin xem được đơn 1 (mong đợi 200)
+GET {{api}}/orders/1
+Authorization: Bearer {{tokenAdmin}}
+
+### Xóa sách đã có trong đơn, token admin (mong đợi 409)
 DELETE {{api}}/products/1
+Authorization: Bearer {{tokenAdmin}}
 
-### Xóa sách vừa thêm (mong đợi 204)
+### Xóa sách vừa thêm, token admin (mong đợi 204)
 DELETE {{api}}/products/13
+Authorization: Bearer {{tokenAdmin}}
 
 ### Đường dẫn không tồn tại (mong đợi 404)
 GET {{api}}/xyz
 
-# ---------- Bài tập về nhà ----------
+# ---------- Bài tập về nhà Lab 8 ----------
 
-### 1. Danh sách đơn đang chờ
+### 1. Khách xem danh sách mọi đơn (mong đợi 403)
+GET {{api}}/orders
+Authorization: Bearer {{tokenKhach}}
+
+### 1. Admin: danh sách đơn đang chờ (kèm email người đặt)
 GET {{api}}/orders?status=pending
+Authorization: Bearer {{tokenAdmin}}
 
 ### 1. Trạng thái sai (mong đợi 400)
 GET {{api}}/orders?status=abc
+Authorization: Bearer {{tokenAdmin}}
 
-### 2. Xác nhận đơn 1
+### 1. Khách tự đổi trạng thái đơn (mong đợi 403)
 PATCH {{api}}/orders/1/status
+Authorization: Bearer {{tokenKhach}}
+Content-Type: application/json
+
+{
+  "status": "done"
+}
+
+### 1. Admin xác nhận đơn 1
+PATCH {{api}}/orders/1/status
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
   "status": "confirmed"
 }
 
-### 3. Hủy đơn 1: tồn kho Đắc Nhân Tâm +2, Nhà Giả Kim +1
+### 1. Admin hủy đơn 1: tồn kho Đắc Nhân Tâm +2, Nhà Giả Kim +1
 PATCH {{api}}/orders/1/status
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
   "status": "cancelled"
 }
 
-### 3. Kiểm tra tồn kho đã được cộng lại (Đắc Nhân Tâm về 25)
+### 1. Kiểm tra tồn kho đã được cộng lại (Đắc Nhân Tâm về 25)
 GET {{api}}/products/1
 
-### 3. Đơn đã hủy không đổi được nữa (mong đợi 409)
+### 1. Đơn đã hủy không đổi được nữa (mong đợi 409)
 PATCH {{api}}/orders/1/status
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
   "status": "pending"
 }
 
-### (Giữ từ Lab 5) Sửa tồn kho
+### (Giữ từ Lab 5) Sửa tồn kho, token admin
 PATCH {{api}}/products/2/stock
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
   "stock": 50
 }
+
+### 2. Đổi mật khẩu: sai mật khẩu hiện tại (mong đợi 400)
+PUT {{api}}/auth/password
+Authorization: Bearer {{tokenKhach}}
+Content-Type: application/json
+
+{ "currentPassword": "SaiMatKhau1", "newPassword": "MatKhauMoi789" }
+
+### 2. Đổi mật khẩu: mật khẩu mới yếu (mong đợi 400 "Mật khẩu phải có số")
+PUT {{api}}/auth/password
+Authorization: Bearer {{tokenKhach}}
+Content-Type: application/json
+
+{ "currentPassword": "MatKhau123", "newPassword": "khongcoso" }
+
+### 2. Đổi mật khẩu đúng (mong đợi 200 "Đã đổi mật khẩu")
+PUT {{api}}/auth/password
+Authorization: Bearer {{tokenKhach}}
+Content-Type: application/json
+
+{ "currentPassword": "MatKhau123", "newPassword": "MatKhauMoi789" }
+
+### 2. Đăng nhập bằng mật khẩu CŨ (mong đợi 401)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "an@example.com", "password": "MatKhau123" }
+
+### 2. Đăng nhập bằng mật khẩu MỚI (mong đợi 200)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "an@example.com", "password": "MatKhauMoi789" }
+
+# Thử giới hạn đăng nhập: bấm "Đăng nhập sai mật khẩu" ở trên thêm vài lần
+# (tổng quá 10 lần đăng nhập trong 15 phút) → 429 "Thử quá nhiều lần, vui lòng đợi 15 phút".
+# Muốn thử lại ngay: tắt server (Ctrl + C) rồi npm run dev.
