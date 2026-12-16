@@ -11,7 +11,8 @@ z.config(z.locales.vi());
 
 const app = express();
 
-app.use(cors());
+// Lab 7: chỉ cho phép front-end BookMini (địa chỉ trong .env) gọi API
+app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {
