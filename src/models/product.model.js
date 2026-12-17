@@ -19,8 +19,9 @@ export async function findAll({ keyword, categoryId, sort = "newest", page = 1, 
   const where = [];
   const params = [];
   if (keyword) {
-    where.push("p.name LIKE ?");
-    params.push(`%${keyword}%`);
+    // Tìm theo tên sách hoặc tên tác giả
+    where.push("(p.name LIKE ? OR p.author LIKE ?)");
+    params.push(`%${keyword}%`, `%${keyword}%`);
   }
   if (categoryId) {
     where.push("p.category_id = ?");

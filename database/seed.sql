@@ -1,4 +1,4 @@
--- BookMini – dữ liệu mẫu: 4 danh mục, 12 cuốn sách
+-- BookMini – dữ liệu mẫu: 4 danh mục, 25 cuốn sách
 USE shopmini;
 
 INSERT INTO categories (name) VALUES
@@ -16,4 +16,17 @@ INSERT INTO products (name, author, price, old_price, image_url, description, st
   ('Thói Quen Nguyên Tử (Atomic Habits)', 'James Clear', 189000, 239000, '/images/books/atomic-habits.jpg', 'Phương pháp xây dựng thói quen tốt và bỏ thói quen xấu bằng những thay đổi nhỏ mỗi ngày, tích lũy thành kết quả lớn.', 20, 1),
   ('The Pragmatic Programmer', 'David Thomas, Andrew Hunt', 420000, NULL, '/images/books/pragmatic-programmer.jpg', 'Những lời khuyên thực tế giúp lập trình viên làm việc hiệu quả, từ quản lý mã nguồn, gỡ lỗi đến tư duy nghề nghiệp.', 2, 3),
   ('Hoàng Tử Bé', 'Antoine de Saint-Exupéry', 72000, NULL, '/images/books/hoang-tu-be.jpg', 'Câu chuyện về cậu hoàng tử nhỏ đến từ tiểu tinh cầu B612, gửi gắm những bài học giản dị về tình yêu và tình bạn.', 15, 4),
-  ('Code Dạo Ký Sự', 'Phạm Huy Hoàng', 135000, NULL, '/images/books/code-dao.jpg', 'Những câu chuyện và kinh nghiệm thực tế về nghề lập trình, viết dí dỏm và dễ đọc cho sinh viên công nghệ thông tin.', 10, 3);
+  ('Code Dạo Ký Sự', 'Phạm Huy Hoàng', 135000, NULL, '/images/books/code-dao.jpg', 'Những câu chuyện và kinh nghiệm thực tế về nghề lập trình, viết dí dỏm và dễ đọc cho sinh viên công nghệ thông tin.', 10, 3),
+  ('Kính Vạn Hoa', 'Nguyễn Nhật Ánh', 98000, NULL, '/images/books/kinh-van-hoa.jpg', 'Bộ truyện thiếu nhi về nhóm bạn Quý ròm, Tiểu Long và nhỏ Hạnh.', 30, 4),
+  ('Nghĩ Giàu Làm Giàu', 'Napoleon Hill', 98000, 128000, '/images/books/nghi-giau-lam-giau.jpg', 'Mười ba nguyên tắc biến khát khao thành hành động, đúc kết từ cuộc đời của những người thành công, giúp bạn đặt mục tiêu rõ ràng và kiên trì theo đuổi.', 18, 1),
+  ('Sapiens: Lược Sử Loài Người', 'Yuval Noah Harari', 259000, 299000, '/images/books/sapiens.jpg', 'Hành trình từ thời săn bắt hái lượm tới cách mạng khoa học, lý giải vì sao loài người trở thành chủ nhân của Trái Đất.', 9, 1),
+  ('Đời Ngắn Đừng Ngủ Dài', 'Robin Sharma', 76000, NULL, '/images/books/doi-ngan-dung-ngu-dai.jpg', 'Những bài học ngắn gọn về cách sống tích cực, dám thay đổi và tận dụng từng ngày để trở thành phiên bản tốt nhất của chính mình.', 26, 1),
+  ('Số Đỏ', 'Vũ Trọng Phụng', 68000, NULL, '/images/books/so-do.jpg', 'Tiểu thuyết trào phúng nổi tiếng kể về Xuân Tóc Đỏ, bức tranh châm biếm sắc sảo xã hội thành thị Việt Nam đầu thế kỷ XX.', 14, 2),
+  ('Cây Cam Ngọt Của Tôi', 'José Mauro de Vasconcelos', 108000, 135000, '/images/books/cay-cam-ngot-cua-toi.jpg', 'Câu chuyện cảm động về cậu bé Zezé nghèo khó, tinh nghịch và tình bạn đặc biệt với cây cam ngọt sau nhà.', 11, 2),
+  ('Ngồi Khóc Trên Cây', 'Nguyễn Nhật Ánh', 115000, NULL, '/images/books/ngoi-khoc-tren-cay.jpg', 'Kỳ nghỉ hè ở quê của Đông và mối tình trong sáng với cô bé Rùa, xen lẫn những bí mật gia đình đầy day dứt.', 5, 2),
+  ('Clean Architecture', 'Robert C. Martin', 380000, NULL, '/images/books/clean-architecture.jpg', 'Các nguyên tắc thiết kế kiến trúc phần mềm: tách lớp, quản lý phụ thuộc và giữ cho hệ thống dễ thay đổi theo thời gian.', 6, 3),
+  ('Refactoring', 'Martin Fowler', 450000, 520000, '/images/books/refactoring.jpg', 'Danh mục các kỹ thuật tái cấu trúc mã nguồn từng bước nhỏ, an toàn, giúp mã dễ đọc hơn mà không đổi hành vi.', 4, 3),
+  ('Grokking Algorithms', 'Aditya Bhargava', 265000, NULL, '/images/books/grokking-algorithms.jpg', 'Giải thích thuật toán tìm kiếm, sắp xếp, đồ thị và quy hoạch động bằng hình minh họa dễ hiểu cho người mới học.', 13, 3),
+  ('Totto-chan Bên Cửa Sổ', 'Tetsuko Kuroyanagi', 89000, 110000, '/images/books/totto-chan.jpg', 'Tuổi thơ của cô bé Totto-chan ở ngôi trường toa tàu Tomoe, nơi thầy hiệu trưởng tôn trọng cá tính của từng học trò.', 21, 4),
+  ('Chuyện Con Mèo Dạy Hải Âu Bay', 'Luis Sepúlveda', 55000, NULL, '/images/books/meo-day-hai-au-bay.jpg', 'Chú mèo mập Zorba giữ lời hứa nuôi nấng và dạy một chú hải âu con cất cánh, câu chuyện về lòng tốt và sự khác biệt.', 19, 4),
+  ('Đất Rừng Phương Nam', 'Đoàn Giỏi', 92000, NULL, '/images/books/dat-rung-phuong-nam.jpg', 'Cuộc phiêu lưu của bé An giữa thiên nhiên sông nước miền Tây Nam Bộ, với những con người hào sảng, giàu tình nghĩa.', 16, 4);
