@@ -22,6 +22,7 @@ export async function login(req, res) {
   // Cùng một câu cho "sai email" và "sai mật khẩu" để không lộ email nào đã có tài khoản
   const ok = found && (await bcrypt.compare(password, found.passwordHash));
   if (!ok) throw new HttpError(401, "Email hoặc mật khẩu không đúng");
+  if (!found.isActive) throw new HttpError(403, "Tài khoản đã bị khóa, vui lòng liên hệ cửa hàng");
 
   const { passwordHash: _omit, ...user } = found;
   res.json({ user, token: signToken(user) });

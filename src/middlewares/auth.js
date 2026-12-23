@@ -1,6 +1,7 @@
 import * as User from "../models/user.model.js";
 import { verifyToken } from "../utils/token.js";
 import { HttpError } from "../utils/HttpError.js";
+import { can } from "../utils/permissions.js";
 
 // Bắt buộc đăng nhập: đọc header "Authorization: Bearer <token>".
 // Express 5 tự chuyển lỗi của hàm async tới errorHandler, nên chỉ cần throw.
@@ -21,6 +22,8 @@ export async function requireAuth(req, res, next) {
   // Đọc lại người dùng từ CSDL: tài khoản bị xóa hoặc đổi vai trò thì có hiệu lực ngay
   const user = await User.findById(payload.sub);
   if (!user) throw new HttpError(401, "Tài khoản không còn tồn tại");
+  // Bị Siêu Admin khóa thì token cũ cũng hết dùng được ngay
+  if (!user.isActive) throw new HttpError(401, "Tài khoản đã bị khóa");
 
   req.user = user;
   next();
@@ -35,3 +38,11 @@ export const requireRole =
     }
     next();
   };
+
+// Phân quyền theo bảng PERMISSIONS (utils/permissions.js)
+export const requirePermission = (permission) => (req, res, next) => {
+  if (!req.user || !can(req.user.role, permission)) {
+    throw new HttpError(403, "Bạn không có quyền thực hiện thao tác này");
+  }
+  next();
+};

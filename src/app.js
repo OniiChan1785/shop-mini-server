@@ -6,6 +6,7 @@ import productRoutes from "./routes/product.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 import { errorHandler, notFound } from "./middlewares/errorHandler.js";
 
 // Thông báo lỗi kiểm tra dữ liệu bằng tiếng Việt
@@ -32,6 +33,7 @@ app.use("/api/auth", authRoutes); // Lab 8
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/admin", adminRoutes); // Siêu Admin: tài khoản, sao lưu
 
 app.use(notFound); // sau tất cả route
 app.use(errorHandler); // luôn đặt cuối cùng

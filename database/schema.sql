@@ -27,7 +27,8 @@ CREATE TABLE users (
   full_name     VARCHAR(100) NOT NULL,
   email         VARCHAR(150) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,           -- chỉ lưu mật khẩu đã băm (buổi 8)
-  role          ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
+  role          ENUM('customer', 'admin', 'superadmin') NOT NULL DEFAULT 'customer', -- admin = admin con
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,  -- 0 = tài khoản bị Siêu Admin khóa
   created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

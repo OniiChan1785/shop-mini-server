@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node --env-file=.env src/server.js",
-    "create-admin": "node --env-file=.env src/scripts/create-admin.js"
+    "create-admin": "node --env-file=.env src/scripts/create-admin.js",
+    "migrate-superadmin": "node --env-file=.env src/scripts/migrate-superadmin.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

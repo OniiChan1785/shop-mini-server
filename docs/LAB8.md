@@ -47,3 +47,11 @@ npm run dev
 2. **Đổi mật khẩu:** `PUT /api/auth/password` kiểm tra mật khẩu cũ bằng `bcrypt.compare`; mật khẩu mới phải mạnh và khác mật khẩu cũ.
 3. **Tự đăng xuất khi token hết hạn:** response interceptor ở client (xem `shop-mini-client/docs/LAB8.md`).
 4. **`npm audit`** (16/12/2026): server `found 0 vulnerabilities`, client `found 0 vulnerabilities` → không cần xử lý. Nên chạy lại định kỳ; nếu có lỗi thì chạy `npm audit fix` rồi kiểm thử lại.
+
+## Mở rộng: Siêu Admin và admin con
+- Vai trò: `customer` (khách hàng), `admin` (admin con), `superadmin` (Siêu Admin). Bảng quyền nằm ở `src/utils/permissions.js`.
+- Admin con: thêm, sửa sách và tồn kho; xem đơn; xác nhận, giao hàng, hoàn tất đơn. Không được xóa sách, hủy đơn, quản lý tài khoản, sao lưu.
+- Siêu Admin: toàn quyền, thêm trang Quản lý tài khoản (`/api/admin/users`) và Sao lưu (`/api/admin/backups`).
+- CSDL cũ chạy `npm run migrate-superadmin` một lần. Tạo Siêu Admin: `npm run create-admin -- <email> <mật-khẩu> "<tên>" superadmin`.
+- Tài khoản chạy thử trên máy: `admin@bookmini.vn` (Siêu Admin, mật khẩu như trên) và `nhanvien@bookmini.vn` / `NhanVien2026` (admin con).
+- Bản sao lưu lưu trong thư mục `backups/` (không đưa lên git). Khôi phục: phpMyAdmin → Import tệp `.sql`.
